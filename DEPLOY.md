@@ -160,6 +160,41 @@ Render → `cheongyak-api` → **Environment** → `CORS_ORIGINS` 값을 `*` 에
 
 ---
 
+## 9. 이메일 알림 켜기 (Resend, 무료)
+
+Render 무료 서버는 Gmail 같은 메일 서버(SMTP) 연결을 막기 때문에, 웹 요청으로 메일을 보내는 **Resend**를 씁니다.
+무료 플랜은 하루 100통·월 3,000통이고, 한도를 넘으면 결제 없이 발송만 멈춥니다.
+도메인을 따로 등록하지 않으면 **Resend 가입 이메일 주소로만** 보낼 수 있으니, 알림 받을 이메일로 가입하세요.
+
+1. https://resend.com → **Sign up** → 알림 받을 이메일로 가입하고 인증 메일의 링크를 누릅니다.
+2. 왼쪽 메뉴 **API Keys** → **Create API Key**
+   - Name: `cheongyak`, Permission: **Sending access** → **Add**
+   - `re_` 로 시작하는 키가 **한 번만** 보입니다. 복사해서 메모장에 둡니다.
+3. Render → `cheongyak-api` → **Environment** → **Edit** → **+ Add** 로 2개 추가 후 **Save, rebuild, and deploy**
+   | Key | Value |
+   |---|---|
+   | `RESEND_API_KEY` | 2번에서 복사한 키 |
+   | `APP_URL` | Vercel 웹 주소 (`https://...vercel.app`, 끝에 `/` 없이) |
+4. 배포가 **Live** 가 되면 웹 → **알림 설정**
+   - **이메일** 체크 → 1번에서 가입한 이메일 입력 → **테스트 메일 보내기**
+   - 초록 글씨 "○○ 로 보냈어요"가 나오면 메일함을 확인합니다. **스팸함**에 있으면 "스팸 아님"으로 표시하세요.
+   - 아래 **저장** 을 누릅니다.
+
+보내는 메일
+- 새로 지원 가능한 공고, 정정 공고, 부적격 전환, 공고 취소
+- **접수 마감 3일 전부터 한 번** "마감 임박" (아침 8시 이후, 방해 금지 시간대에는 끝난 뒤). 일수는 Render `DEADLINE_ALERT_DAYS` 로 바꿀 수 있음
+- '하루 1회 요약'을 고르면 새 공고·정정은 그 시각에 한 통으로 묶어서
+- 실패한 메일은 30분마다 최대 3번 다시 보냄
+
+| 증상 | 해결 |
+|---|---|
+| "RESEND_API_KEY가 설정되지 않아…" | Render Environment에 키를 넣고 Save, rebuild, and deploy 했는지 확인 |
+| "Resend 오류 403: You can only send testing emails to your own email address" | 입력한 주소가 Resend 가입 이메일과 다름. 같은 주소로 바꾸기 |
+| "Resend 오류 401" / "API key is invalid" | 키를 다시 만들어 붙여 넣기 (앞뒤 빈칸 주의) |
+| 메일이 안 보임 | 스팸함·프로모션함 확인 |
+
+---
+
 ## 문제 해결
 
 | 증상 | 원인과 해결 |

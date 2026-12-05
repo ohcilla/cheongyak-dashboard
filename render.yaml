@@ -30,3 +30,9 @@ services:
         value: "false"
       - key: SEED_SAMPLES          # 배포 환경에서는 가상 샘플 공고를 넣지 않는다
         value: "false"
+      - key: RESEND_API_KEY        # 이메일 알림용 Resend API 키 (Render는 SMTP 포트를 막아 HTTPS API로 보냄)
+        sync: false
+      - key: APP_URL               # 메일 속 '대시보드 열기' 링크 = Vercel 주소
+        sync: false
+      - key: DEADLINE_ALERT_DAYS   # 접수 마감 며칠 전에 마감 임박 메일을 보낼지
+        value: "3"

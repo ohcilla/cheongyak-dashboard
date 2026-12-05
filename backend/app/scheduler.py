@@ -89,19 +89,21 @@ def source_health(db) -> Optional[Dict[str, Any]]:
 
 
 def run_tick(db) -> Dict[str, int]:
-    """1분마다: 마감 처리, 방해 금지 해제 후 대기 알림 발송, 하루 요약 발송."""
-    from .notifications import flush_queued, run_daily_digest
+    """주기 작업: 마감 처리, 대기 알림 발송, 마감 임박 알림, 실패 메일 재시도, 하루 요약."""
+    from .notifications import flush_queued, queue_deadline_alerts, retry_failed, run_daily_digest
     from .services import sweep
     sweep(db)
-    flushed = digests = 0
+    flushed = digests = deadline = retried = 0
     now = now_kst()
     for u in db.scalars(select(UserProfile)).all():
         flushed += flush_queued(db, u.user_id)
+        deadline += queue_deadline_alerts(db, u.user_id)
+        retried += retry_failed(db, u.user_id)
         pref = db.get(NotificationPreference, u.user_id)
         if pref and pref.delivery_mode == "DAILY_DIGEST" and now.time() >= pref.digest_time:
             digests += len(run_daily_digest(db, u.user_id, now.date()))  # 같은 날 두 번은 dedup_key가 막는다
     db.commit()
-    return {"flushed": flushed, "digests": digests}
+    return {"flushed": flushed, "digests": digests, "deadline_alerts": deadline, "retried": retried}
 
 
 class Scheduler:

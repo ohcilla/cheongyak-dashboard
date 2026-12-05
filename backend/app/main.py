@@ -379,6 +379,30 @@ def put_preferences(body: PrefIn, db: Session = Depends(get_db)):
     return body
 
 
+class TestEmailIn(BaseModel):
+    email: Optional[str] = None
+
+
+@app.get("/api/notifications/email-status")
+def email_status():
+    from . import mailer
+    from .notifications import deadline_alert_days
+    return {"configured": mailer.enabled(), "deadline_alert_days": deadline_alert_days()}
+
+
+@app.post("/api/notifications/test-email")
+def test_email(body: TestEmailIn, db: Session = Depends(get_db)):
+    from .mailer import MailError
+    from .notifications import send_test_email
+    u = current_user(db)
+    try:
+        to = send_test_email(db, u.user_id, body.email)
+    except MailError as e:
+        raise HTTPException(400, str(e))
+    db.commit()
+    return {"ok": True, "to": to}
+
+
 @app.get("/api/notifications")
 def notifications(db: Session = Depends(get_db)):
     u = current_user(db)
