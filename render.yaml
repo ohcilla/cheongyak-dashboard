@@ -1,0 +1,32 @@
+# Render Blueprint — 백엔드(FastAPI) 서버 설정
+# Render 대시보드 > New > Blueprint 에서 이 저장소를 고르면 아래 설정대로 서버가 만들어집니다.
+services:
+  - type: web
+    name: cheongyak-api
+    runtime: python
+    plan: free
+    region: singapore            # 한국과 가장 가까운 지역 (Neon DB도 Singapore로 만드세요)
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass  # GitHub Actions 테스트가 통과했을 때만 자동 배포
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: DATABASE_URL          # Neon에서 복사한 연결 주소 (postgresql://...)
+        sync: false
+      - key: DATA_GO_KR_SERVICE_KEY  # 공공데이터포털 청약홈 API 일반 인증키(Decoding)
+        sync: false
+      - key: KAKAO_REST_API_KEY    # 카카오 REST API 키 (위치·주변 시설 계산)
+        sync: false
+      - key: ACCESS_CODE           # 사이트 접근 코드 — 직접 정한 비밀번호
+        sync: false
+      - key: CRON_TOKEN            # GitHub Actions가 /api/cron을 부를 때 쓰는 비밀값 (자동 생성)
+        generateValue: true
+      - key: CORS_ORIGINS          # 배포 후 Vercel 주소로 바꾸면 더 안전 (예: https://cheongyak.vercel.app)
+        value: "*"
+      - key: SCHEDULER_ENABLED     # 무료 서버는 잠들기 때문에 내장 스케줄러 대신 GitHub Actions를 쓴다
+        value: "false"
+      - key: SEED_SAMPLES          # 배포 환경에서는 가상 샘플 공고를 넣지 않는다
+        value: "false"

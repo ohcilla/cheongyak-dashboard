@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --color-brand-50: #eef5ff;
+  --color-brand-100: #d9e8ff;
+  --color-brand-500: #2f6fe4;
+  --color-brand-600: #1f5ad0;
+  --color-brand-700: #1948a8;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  background: #f5f6f8;
+  color: #1c2230;
+}
+
+@layer components {
+.card {
+  @apply rounded-xl border border-slate-200 bg-white;
+}
+
+.btn {
+  @apply inline-flex items-center justify-center gap-1 rounded-lg px-3 py-2 text-sm font-medium transition disabled:opacity-50;
+}
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-1 rounded-lg px-3 py-2 text-sm font-medium transition disabled:opacity-50 bg-brand-600 text-white hover:bg-brand-700;
+}
+.btn-ghost {
+  @apply inline-flex items-center justify-center gap-1 rounded-lg px-3 py-2 text-sm font-medium transition disabled:opacity-50 border border-slate-300 bg-white text-slate-700 hover:bg-slate-50;
+}
+
+.field-label {
+  @apply mb-1 block text-sm font-medium text-slate-700;
+}
+.input {
+  @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:outline-none;
+}
+
+}
+
+.leaflet-container {
+  font-family: inherit;
+}

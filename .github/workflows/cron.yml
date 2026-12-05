@@ -1,0 +1,36 @@
+# 약 30분마다 배포된 백엔드의 /api/cron을 불러 공고 수집 + 마감·알림·하루 요약 처리를 한다.
+# 저장소 Settings > Secrets and variables > Actions 에 BACKEND_URL, CRON_TOKEN을 등록해야 동작한다.
+# 참고: GitHub 예약 실행은 붐빌 때 늦어질 수 있고, 저장소에 60일간 활동이 없으면 자동으로 꺼진다.
+name: 공고 자동 수집
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:   # Actions 탭에서 [Run workflow]로 바로 실행
+
+concurrency:
+  group: cron
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: /api/cron 호출 (서버가 잠들어 있으면 깨어날 때까지 재시도)
+        env:
+          BACKEND_URL: ${{ secrets.BACKEND_URL }}
+          CRON_TOKEN: ${{ secrets.CRON_TOKEN }}
+        run: |
+          if [ -z "$BACKEND_URL" ] || [ -z "$CRON_TOKEN" ]; then
+            echo "BACKEND_URL 또는 CRON_TOKEN 시크릿이 없어 건너뜁니다."; exit 0
+          fi
+          for i in 1 2 3 4; do
+            code=$(curl -s -o out.json -w "%{http_code}" --max-time 240 -X POST \
+              "${BACKEND_URL%/}/api/cron" -H "X-Cron-Token: $CRON_TOKEN") || code=000
+            echo "시도 $i: HTTP $code"; cat out.json 2>/dev/null; echo
+            if [ "$code" = "200" ]; then exit 0; fi
+            if [ "$code" = "401" ]; then echo "CRON_TOKEN이 서버 값과 다릅니다."; exit 1; fi
+            sleep 30
+          done
+          exit 1
