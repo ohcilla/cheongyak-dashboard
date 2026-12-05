@@ -53,7 +53,7 @@ def test_stale_after_two_hours(c):
     client, kakao = fake_apis([detail()])
     with SessionLocal() as db:
         S.run_collect(db, client=client, kakao=kakao)
-    clock.set_now(datetime.now() + timedelta(hours=3))
+    clock.set_now(clock.now_kst() + timedelta(hours=3))
     assert c.get("/api/sources").json()[0]["stale"] is True
 
 
@@ -76,7 +76,7 @@ def test_tick_sends_daily_digest_once_at_time(c):
     c.put("/api/preferences", json=pref)
     c.post("/api/demo/new-notice")  # 요약 대기(BATCHED) 1건
 
-    today = datetime.now().date()
+    today = clock.today_kst()
     clock.set_now(datetime.combine(today, dtime(7, 30)))
     with SessionLocal() as db:
         assert S.run_tick(db)["digests"] == 0  # 아직 요약 시각 전
